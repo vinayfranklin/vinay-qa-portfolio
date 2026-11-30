@@ -1,0 +1,13 @@
+{
+  "name": "vinay-qa-portfolio-tests",
+  "private": true,
+  "scripts": {
+    "test:playwright": "playwright test",
+    "test:cypress": "cypress run"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "cypress": "^15.0.0",
+    "typescript": "^5.8.0"
+  }
+}

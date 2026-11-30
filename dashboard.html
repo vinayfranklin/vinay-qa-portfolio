@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live QA Automation Dashboard | Vinay Chauhan</title>
+<style>
+:root{--bg:#08111f;--panel:#101d31;--line:#263a56;--ink:#edf4ff;--muted:#a9b8ce;--cyan:#55d5f5;--green:#9be6b0;--red:#ff9e9e;--yellow:#f5d68b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Segoe UI,Arial,sans-serif}.wrap{max-width:1000px;margin:auto;padding:30px 22px}a{color:var(--cyan)}.muted{color:var(--muted)}.panel,.tile{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}.form{display:flex;gap:10px;flex-wrap:wrap}.form input{min-width:180px;flex:1;background:#07101d;color:var(--ink);border:1px solid var(--line);padding:12px;border-radius:9px}.form button{background:var(--cyan);border:0;border-radius:9px;padding:12px 18px;font-weight:800;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.tile b{display:block;font-size:1.55rem}.tile span{font-size:.85rem;color:var(--muted)}.run{border-top:1px solid var(--line);padding:15px 0;display:flex;justify-content:space-between;gap:15px;align-items:center}.status{font-weight:800}.success{color:var(--green)}.failure{color:var(--red)}.pending{color:var(--yellow)}.small{font-size:.86rem;color:var(--muted)}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.run{align-items:flex-start;flex-direction:column}}
+</style></head><body><main class="wrap">
+<a href="index.html">← Back to portfolio</a><p class="muted">QUALITY ENGINEERING · LIVE CI</p><h1>Automation execution dashboard</h1>
+<p class="muted">Reads the latest GitHub Actions workflow runs from your public portfolio repository. Results refresh on demand.</p>
+<div class="panel"><div class="form"><input id="owner" value="vinayfranklin" placeholder="GitHub username / organisation" aria-label="GitHub username or organisation"><input id="repo" value="vinay-qa-portfolio" placeholder="Repository name" aria-label="Repository name"><button id="load">Load live results</button></div><p class="small" id="message">Enter your GitHub owner and repository to connect the dashboard. No token is required for a public repository.</p></div>
+<div class="grid"><div class="tile"><b id="total">—</b><span>Recent runs</span></div><div class="tile"><b id="passed">—</b><span>Successful</span></div><div class="tile"><b id="failed">—</b><span>Failed</span></div><div class="tile"><b id="rate">—</b><span>Success rate</span></div></div>
+<div class="panel"><h2>Latest workflow executions</h2><div id="runs" class="muted">No repository loaded yet.</div></div>
+<p class="small">Data source: GitHub Actions REST API. Public repository access only; GitHub may rate-limit anonymous requests. A workflow run is real CI evidence; artifacts and detailed test reports are available from the linked run page.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function stateClass(s){return s==='success'?'success':(s==='failure'||s==='cancelled'?'failure':'pending')}
+async function load(){
+ const owner=$('owner').value.trim(),repo=$('repo').value.trim();
+ if(!owner||!repo){$('message').textContent='Please enter both a GitHub owner and repository.';return}
+ $('message').textContent='Fetching GitHub Actions runs…';$('runs').textContent='Loading…';
+ try{
+  const url=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/runs?per_page=30`;
+  const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+  if(!response.ok)throw new Error(response.status===404?'Repository not found or not public.':`GitHub API returned ${response.status}.`);
+  const data=await response.json(),runs=data.workflow_runs||[];
+  const complete=runs.filter(r=>r.status==='completed'),passed=complete.filter(r=>r.conclusion==='success').length,failed=complete.filter(r=>['failure','cancelled','timed_out','action_required'].includes(r.conclusion)).length;
+  $('total').textContent=runs.length;$('passed').textContent=passed;$('failed').textContent=failed;$('rate').textContent=complete.length?Math.round(passed/complete.length*100)+'%':'—';
+  $('message').textContent=`Showing ${runs.length} most recent workflow runs for ${owner}/${repo}.`;
+  $('runs').innerHTML='';
+  if(!runs.length){$('runs').textContent='No workflow runs found yet. Push the repository and trigger a workflow.';return}
+  for(const r of runs){
+   const row=document.createElement('div');row.className='run';
+   const left=document.createElement('div'),right=document.createElement('div'),title=document.createElement('a'),meta=document.createElement('div'),status=document.createElement('span');
+   title.href=r.html_url;title.target='_blank';title.rel='noopener';title.textContent=r.name||r.display_title||'Workflow run';
+   meta.className='small';meta.textContent=`${r.head_branch||'branch'} · ${new Date(r.created_at).toLocaleString()}`;
+   status.className='status '+stateClass(r.conclusion||r.status);status.textContent=r.status==='completed'?(r.conclusion||'completed'):r.status;
+   left.append(title,meta);right.append(status);row.append(left,right);$('runs').append(row);
+  }
+ }catch(e){$('message').textContent=e.message;$('runs').textContent='Could not load workflow runs.'}
+}
+$('load').addEventListener('click',load);
+const params=new URLSearchParams(location.search);if(params.get('owner'))$('owner').value=params.get('owner');if(params.get('repo'))$('repo').value=params.get('repo');if($('owner').value&&$('repo').value)load();
+</script></body></html>

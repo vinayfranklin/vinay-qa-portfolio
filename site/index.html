@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Quality Demo App</title></head>
+<body>
+  <main>
+    <h1>Quality Engineering Demo</h1>
+    <p data-testid="status">Application ready</p>
+    <label for="email">Email</label><input id="email" type="email" />
+    <label for="password">Password</label><input id="password" type="password" />
+    <button id="login" type="button">Sign in</button>
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    document.getElementById('login').addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      document.getElementById('message').textContent =
+        email === 'qa@example.com' && password === 'Password123!' ? 'Welcome, QA user' : 'Invalid credentials';
+    });
+  </script>
+</body></html>

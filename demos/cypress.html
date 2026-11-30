@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cypress — UI and API demo | Vinay Chauhan</title>
+<style>
+:root{--bg:#08111f;--panel:#101d31;--line:#263a56;--ink:#edf4ff;--muted:#a9b8ce;--cyan:#55d5f5;--green:#9be6b0;--yellow:#f5d68b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Segoe UI,Arial,sans-serif}.wrap{max-width:940px;margin:auto;padding:30px 22px}a{color:var(--cyan)}h1{line-height:1.2}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin:18px 0}.controls{display:flex;gap:10px;flex-wrap:wrap}button{padding:10px 16px;border:0;border-radius:9px;background:var(--cyan);color:#06111e;font-weight:800;cursor:pointer}button.alt{background:#243650;color:var(--ink)}.log{height:310px;overflow:auto;white-space:pre-wrap;background:#050b14;border:1px solid var(--line);border-radius:10px;padding:16px;font:13px/1.8 ui-monospace,Consolas,monospace}.pass{color:var(--green)}.info{color:#c2d0e4}.warn{color:var(--yellow)}pre{overflow:auto;background:#050b14;border:1px solid var(--line);padding:16px;border-radius:10px;color:#d3e4fa;font-size:13px}.notice{color:var(--yellow);font-size:.9rem}
+</style></head><body><main class="wrap"><a href="../index.html">← Back to portfolio</a><p class="muted">FRAMEWORK SHOWCASE</p><h1>Cypress — UI and API demo</h1><p class="muted">A sample spec demonstrating a UI assertion and a stubbed API response using cy.intercept().</p><div class="panel"><p class="notice">SIMULATED OUTPUT — this page demonstrates typical runner output; it does not launch the actual framework or execute tests.</p><div class="controls"><button id="run">▶ Run simulated suite</button><button class="alt" id="clear">Clear output</button></div></div><div class="panel"><h3>Execution console</h3><div class="log" id="log">$ Ready. Click “Run simulated suite”.</div></div><div class="panel"><h3>Example source</h3><pre><code>describe('Account login', () =&gt; {
+  it('shows the signed-in state', () =&gt; {
+    cy.intercept('POST', '/api/login', {
+      statusCode: 200, body: { authenticated: true }
+    }).as('login');
+    cy.visit('/login');
+    cy.get('[data-testid=submit]').click();
+    cy.wait('@login').its('response.statusCode').should('eq', 200);
+    cy.contains('Welcome').should('be.visible');
+  });
+});</code></pre></div><p class="muted">To execute a real test suite, clone or create the corresponding project, install its runtime and dependencies, then run the command shown in the console.</p></main>
+<script>
+const log=document.getElementById('log');const lines=[['info', '> npx cypress run --spec cypress/e2e/login.cy.ts'], ['info', 'Running: login.cy.ts'], ['info', 'Account login'], ['info', '✓ shows the signed-in state'], ['pass', '1 passing (1.6s)'], ['info', 'Screenshots/videos: cypress/results/']];
+document.getElementById('run').addEventListener('click',()=>{log.textContent='';lines.forEach((line,i)=>setTimeout(()=>{const span=document.createElement('span');span.className=line[0];span.textContent=line[1]+'\\n';log.appendChild(span);log.scrollTop=log.scrollHeight},i*420))});
+document.getElementById('clear').addEventListener('click',()=>log.textContent='');
+</script></body></html>
